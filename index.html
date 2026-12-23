@@ -20,6 +20,8 @@
     .item{padding:12px 0;border-bottom:1px solid #393740}.item:last-child{border:0}
     .item strong{color:var(--gold)} .muted{color:var(--muted);font-size:13px}
     #app{display:none}.notice{color:#f0d98f;font-size:13px;line-height:1.5}
+    .video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin-top:10px}
+    video{width:100%;max-height:420px;background:#000;border-radius:10px;margin-top:10px}
     footer{text-align:center;color:#888;padding:24px;font-size:12px}
   </style>
 </head>
@@ -49,13 +51,13 @@
       <div id="catalog"><p class="muted">Inapakia bidhaa...</p></div>
     </div>
     <section id="adminPanel" class="panel" style="display:none">
-      <h2>Admin — Ongeza bidhaa</h2>
+      <h2>Admin — Ongeza filamu au bidhaa</h2>
       <input id="itemTitle" placeholder="Jina la movie / wimbo">
       <select id="itemCategory"><option>Movies</option><option>Series</option><option>Nyimbo</option><option>Qaswida</option><option>Cartoon</option></select>
       <input id="itemDescription" placeholder="Maelezo mafupi">
-      <input id="itemLink" type="url" placeholder="Kiungo cha maudhui (hiari)">
+      <input id="itemLink" type="url" placeholder="Bandika kiungo cha Google Drive (Share link)">
       <button id="addItemBtn">Hifadhi kwenye maktaba</button>
-      <p class="notice">Admin email ya awali imewekwa kwenye code kama admin@example.com. Badilisha kabla ya kutumia.</p>
+      <p class="notice">Namna ya kuweka video: pakia video kwenye Google Drive, weka General access kuwa Anyone with the link / Viewer, nakili Share link kisha ibandike hapo juu. Hii ni njia ya kuweka kiungo; video haipakii moja kwa moja kutoka kwenye app.</p>
     </section>
     <div class="panel">
       <h2>Malipo na msaada</h2>
@@ -80,7 +82,6 @@
     appId: "1:777278942698:android:9f0e01733cbfe22d2f9693"
   };
 
-  // BADILISHA hii iwe email yako halisi ya admin kabla ya kuitumia.
   const ADMIN_EMAIL = "adam5zuber25@gmail.com";
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
@@ -104,6 +105,12 @@
     activeCategory = b.dataset.cat; renderItems();
   });
 
+  function getDrivePreview(link) {
+    if (!link) return "";
+    const match = link.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    return match ? "https://drive.google.com/file/d/" + match[1] + "/preview" : "";
+  }
+
   function renderItems() {
     const list = allItems.filter(x => activeCategory === "Zote" || x.category === activeCategory);
     $("catalog").innerHTML = "";
@@ -112,9 +119,26 @@
       const div = document.createElement("div"); div.className = "item";
       const title = document.createElement("strong"); title.textContent = x.title || "Bila jina";
       const meta = document.createElement("div"); meta.className = "muted"; meta.textContent = x.category || "";
-      const desc = document.createElement("p"); desc.textContent = x.description || ""; 
+      const desc = document.createElement("p"); desc.textContent = x.description || "";
       div.append(title, meta, desc);
-      if (x.link) { const a = document.createElement("a"); a.href = x.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Fungua maudhui"; a.style.color = "#e5bd55"; div.append(a); }
+
+      const drivePreview = getDrivePreview(x.link || "");
+      if (drivePreview) {
+        const frame = document.createElement("iframe");
+        frame.className = "video-frame";
+        frame.src = drivePreview;
+        frame.allow = "autoplay";
+        frame.allowFullscreen = true;
+        frame.loading = "lazy";
+        div.append(frame);
+      } else if (x.link && /\.(mp4|webm|ogg)(\?.*)?$/i.test(x.link)) {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.src = x.link;
+        div.append(video);
+      } else if (x.link) {
+        const a = document.createElement("a"); a.href = x.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Fungua maudhui"; a.style.color = "#e5bd55"; div.append(a);
+      }
       $("catalog").append(div);
     });
   }
