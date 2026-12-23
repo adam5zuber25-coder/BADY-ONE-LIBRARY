@@ -1,176 +1,27 @@
 <!doctype html>
-<html lang="sw">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101014">
-  <title>BADY ONE LIBRARY</title>
-  <style>
-    :root{color-scheme:dark;--bg:#101014;--panel:#1b1b22;--gold:#e5bd55;--muted:#aaa}
-    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:#fff;font:16px Arial,sans-serif}
-    header{padding:22px 18px;background:linear-gradient(135deg,#24202a,#111);border-bottom:1px solid #38333b}
-    .brand{font-size:25px;font-weight:800;letter-spacing:1px;color:var(--gold)} header p{margin:7px 0 0;color:#ccc}
-    main{max-width:760px;margin:auto;padding:16px}
-    .panel{background:var(--panel);border:1px solid #33313a;border-radius:15px;padding:16px;margin:14px 0}
-    h2{font-size:19px;margin:0 0 12px} input,select,button{width:100%;padding:13px;border-radius:10px;border:1px solid #45434b;background:#111116;color:#fff;margin:6px 0;font-size:15px}
-    button{background:var(--gold);color:#17130a;border:0;font-weight:700;cursor:pointer}
-    button.secondary{background:#34313a;color:white;border:1px solid #555}
-    .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-    .tabs{display:flex;gap:8px;overflow:auto}.tabs button{white-space:nowrap;width:auto;padding:10px 14px}
-    .item{padding:12px 0;border-bottom:1px solid #393740}.item:last-child{border:0}
-    .item strong{color:var(--gold)} .muted{color:var(--muted);font-size:13px}
-    #app{display:none}.notice{color:#f0d98f;font-size:13px;line-height:1.5}
-    .video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin-top:10px}
-    video{width:100%;max-height:420px;background:#000;border-radius:10px;margin-top:10px}
-    footer{text-align:center;color:#888;padding:24px;font-size:12px}
-  </style>
-</head>
-<body>
-<header><div class="brand">🎬 BADY ONE LIBRARY</div><p>MOVIES • SERIES • NYIMBO • QASWIDA • CARTOON</p></header>
-<main>
-  <section id="auth" class="panel">
-    <h2>Karibu BADY ONE LIBRARY</h2>
-    <p class="muted">Ingia au fungua akaunti ili kuona maktaba.</p>
-    <input id="email" type="email" placeholder="Barua pepe">
-    <input id="password" type="password" placeholder="Password (angalau herufi 6)">
-    <div class="row"><button id="loginBtn">Ingia</button><button id="signupBtn" class="secondary">Jisajili</button></div>
-    <p id="authMsg" class="notice">Tumia barua pepe na password yako.</p>
-  </section>
-
-  <section id="app">
-    <div class="panel">
-      <div class="row" style="align-items:center"><div><strong id="userLabel"></strong><div class="muted">Akaunti yako</div></div><button id="logoutBtn" class="secondary">Toka</button></div>
-    </div>
-    <div class="panel">
-      <h2>Maktaba yetu</h2>
-      <div class="tabs">
-        <button data-cat="Zote">Zote</button><button data-cat="Movies">Movies</button>
-        <button data-cat="Series">Series</button><button data-cat="Nyimbo">Nyimbo</button>
-        <button data-cat="Qaswida">Qaswida</button><button data-cat="Cartoon">Cartoon</button>
-      </div>
-      <div id="catalog"><p class="muted">Inapakia bidhaa...</p></div>
-    </div>
-    <section id="adminPanel" class="panel" style="display:none">
-      <h2>Admin — Ongeza filamu au bidhaa</h2>
-      <input id="itemTitle" placeholder="Jina la movie / wimbo">
-      <select id="itemCategory"><option>Movies</option><option>Series</option><option>Nyimbo</option><option>Qaswida</option><option>Cartoon</option></select>
-      <input id="itemDescription" placeholder="Maelezo mafupi">
-      <input id="itemLink" type="url" placeholder="Bandika kiungo cha Google Drive (Share link)">
-      <button id="addItemBtn">Hifadhi kwenye maktaba</button>
-      <p class="notice">Namna ya kuweka video: pakia video kwenye Google Drive, weka General access kuwa Anyone with the link / Viewer, nakili Share link kisha ibandike hapo juu. Hii ni njia ya kuweka kiungo; video haipakii moja kwa moja kutoka kwenye app.</p>
-    </section>
-    <div class="panel">
-      <h2>Malipo na msaada</h2>
-      <p class="muted">Bei na uthibitisho wa malipo utawekwa na msimamizi. Wasiliana na BADY ONE LIBRARY kupitia namba za biashara zilizotolewa na mmiliki.</p>
-    </div>
-  </section>
-</main>
-<footer>BADY ONE LIBRARY • Amani itawale, heshima kitu cha bure.</footer>
-
+<html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101014"><title>BADY ONE LIBRARY</title>
+<style>
+:root{color-scheme:dark;--bg:#101014;--panel:#1b1b22;--gold:#e5bd55;--muted:#aaa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:16px Arial,sans-serif}header{padding:22px 18px;background:linear-gradient(135deg,#24202a,#111);border-bottom:1px solid #38333b}.brand{font-size:25px;font-weight:800;letter-spacing:1px;color:var(--gold)}header p{margin:7px 0 0;color:#ccc}main{max-width:760px;margin:auto;padding:16px}.panel{background:var(--panel);border:1px solid #33313a;border-radius:15px;padding:16px;margin:14px 0}h2{font-size:19px;margin:0 0 12px}input,select,button{width:100%;padding:13px;border-radius:10px;border:1px solid #45434b;background:#111116;color:#fff;margin:6px 0;font-size:15px}button{background:var(--gold);color:#17130a;border:0;font-weight:700;cursor:pointer}button.secondary{background:#34313a;color:white;border:1px solid #555}button:disabled{opacity:.55}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.tabs{display:flex;gap:8px;overflow:auto}.tabs button{white-space:nowrap;width:auto;padding:10px 14px}.item{padding:12px 0;border-bottom:1px solid #393740}.item strong{color:var(--gold)}.muted{color:var(--muted);font-size:13px}#app{display:none}.notice,.status{color:#f0d98f;font-size:13px;line-height:1.5}.video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin-top:10px}video{width:100%;max-height:420px;background:#000;border-radius:10px;margin-top:10px}footer{text-align:center;color:#888;padding:24px;font-size:12px}
+</style></head><body>
+<header><div class="brand">🎬 BADY ONE LIBRARY</div><p>MOVIES • SERIES • NYIMBO • QASWIDA • CARTOON</p></header><main>
+<section id="auth" class="panel"><h2>Karibu BADY ONE LIBRARY</h2><p class="muted">Ingia au fungua akaunti ili kuona maktaba.</p><input id="email" type="email" placeholder="Barua pepe"><input id="password" type="password" placeholder="Password (angalau herufi 6)"><div class="row"><button id="loginBtn">Ingia</button><button id="signupBtn" class="secondary">Jisajili</button></div><p id="authMsg" class="notice">Tumia barua pepe na password yako.</p></section>
+<section id="app"><div class="panel"><div class="row" style="align-items:center"><div><strong id="userLabel"></strong><div class="muted">Akaunti yako</div></div><button id="logoutBtn" class="secondary">Toka</button></div></div>
+<div class="panel"><h2>Maktaba yetu</h2><div class="tabs"><button data-cat="Zote">Zote</button><button data-cat="Movies">Movies</button><button data-cat="Series">Series</button><button data-cat="Nyimbo">Nyimbo</button><button data-cat="Qaswida">Qaswida</button><button data-cat="Cartoon">Cartoon</button></div><p id="catalogStatus" class="status">Inaunganisha na maktaba...</p><div id="catalog"><p class="muted">Inapakia bidhaa...</p></div></div>
+<section id="adminPanel" class="panel" style="display:none"><h2>Admin — Ongeza filamu au bidhaa</h2><input id="itemTitle" placeholder="Jina la movie / wimbo"><select id="itemCategory"><option>Movies</option><option>Series</option><option>Nyimbo</option><option>Qaswida</option><option>Cartoon</option></select><input id="itemDescription" placeholder="Maelezo mafupi"><input id="itemLink" type="url" placeholder="Bandika kiungo cha Google Drive (Share link)"><button id="addItemBtn">Hifadhi kwenye maktaba</button><p id="saveMsg" class="notice">Weka jina la bidhaa kisha bonyeza Hifadhi.</p><p class="notice">Kwa video ya Google Drive: tumia Share link na hakikisha General access ni Anyone with the link — Viewer. Hii huweka kiungo; haipakii faili moja kwa moja kwenye app.</p></section>
+<div class="panel"><h2>Malipo na msaada</h2><p class="muted">Bei na uthibitisho wa malipo utawekwa na msimamizi. Wasiliana na BADY ONE LIBRARY kupitia namba za biashara zilizotolewa na mmiliki.</p></div></section></main><footer>BADY ONE LIBRARY • Amani itawale, heshima kitu cha bure.</footer>
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getDatabase, ref, push, onValue, query, orderByChild } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBO0CjR8CpDZTZpGhFc9T5lz9rtcrFCp8w",
-    authDomain: "bady-one-library.firebaseapp.com",
-    databaseURL: "https://bady-one-library-default-rtdb.firebaseio.com",
-    projectId: "bady-one-library",
-    storageBucket: "bady-one-library.firebasestorage.app",
-    messagingSenderId: "777278942698",
-    appId: "1:777278942698:android:9f0e01733cbfe22d2f9693"
-  };
-
-  const ADMIN_EMAIL = "adam5zuber25@gmail.com";
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getDatabase(app);
-  const $ = id => document.getElementById(id);
-  let allItems = [];
-  let activeCategory = "Zote";
-
-  $("loginBtn").onclick = async () => {
-    $("authMsg").textContent = "Inaingia...";
-    try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value); }
-    catch(e) { $("authMsg").textContent = e.message; }
-  };
-  $("signupBtn").onclick = async () => {
-    $("authMsg").textContent = "Inatengeneza akaunti...";
-    try { await createUserWithEmailAndPassword(auth, $("email").value.trim(), $("password").value); }
-    catch(e) { $("authMsg").textContent = e.message; }
-  };
-  $("logoutBtn").onclick = () => signOut(auth);
-  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
-    activeCategory = b.dataset.cat; renderItems();
-  });
-
-  function getDrivePreview(link) {
-    if (!link) return "";
-    const match = link.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-    return match ? "https://drive.google.com/file/d/" + match[1] + "/preview" : "";
-  }
-
-  function renderItems() {
-    const list = allItems.filter(x => activeCategory === "Zote" || x.category === activeCategory);
-    $("catalog").innerHTML = "";
-    if (!list.length) { $("catalog").innerHTML = '<p class="muted">Bado hakuna bidhaa katika kundi hili. Rudi baadaye.</p>'; return; }
-    list.forEach(x => {
-      const div = document.createElement("div"); div.className = "item";
-      const title = document.createElement("strong"); title.textContent = x.title || "Bila jina";
-      const meta = document.createElement("div"); meta.className = "muted"; meta.textContent = x.category || "";
-      const desc = document.createElement("p"); desc.textContent = x.description || "";
-      div.append(title, meta, desc);
-
-      const drivePreview = getDrivePreview(x.link || "");
-      if (drivePreview) {
-        const frame = document.createElement("iframe");
-        frame.className = "video-frame";
-        frame.src = drivePreview;
-        frame.allow = "autoplay";
-        frame.allowFullscreen = true;
-        frame.loading = "lazy";
-        div.append(frame);
-      } else if (x.link && /\.(mp4|webm|ogg)(\?.*)?$/i.test(x.link)) {
-        const video = document.createElement("video");
-        video.controls = true;
-        video.src = x.link;
-        div.append(video);
-      } else if (x.link) {
-        const a = document.createElement("a"); a.href = x.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Fungua maudhui"; a.style.color = "#e5bd55"; div.append(a);
-      }
-      $("catalog").append(div);
-    });
-  }
-
-  $("addItemBtn").onclick = async () => {
-    const title = $("itemTitle").value.trim();
-    if (!title) { alert("Andika jina la bidhaa kwanza."); return; }
-    try {
-      await push(ref(db, "libraryItems"), {
-        title, category: $("itemCategory").value,
-        description: $("itemDescription").value.trim(),
-        link: $("itemLink").value.trim(), createdAt: Date.now()
-      });
-      $("itemTitle").value = $("itemDescription").value = $("itemLink").value = "";
-      alert("Bidhaa imehifadhiwa.");
-    } catch(e) { alert("Imeshindikana: " + e.message); }
-  };
-
-  onValue(query(ref(db, "libraryItems"), orderByChild("createdAt")), snap => {
-    allItems = [];
-    snap.forEach(child => allItems.unshift(child.val()));
-    renderItems();
-  }, err => { $("catalog").textContent = "Tatizo la kusoma maktaba: " + err.message; });
-
-  onAuthStateChanged(auth, user => {
-    $("auth").style.display = user ? "none" : "block";
-    $("app").style.display = user ? "block" : "none";
-    if (user) {
-      $("userLabel").textContent = user.email || "Mteja";
-      $("adminPanel").style.display = user.email === ADMIN_EMAIL ? "block" : "none";
-    }
-  });
-</script>
-</body>
-</html>
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getDatabase,ref,push,onValue}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const firebaseConfig={apiKey:"AIzaSyBO0CjR8CpDZTZpGhFc9T5lz9rtcrFCp8w",authDomain:"bady-one-library.firebaseapp.com",databaseURL:"https://bady-one-library-default-rtdb.firebaseio.com",projectId:"bady-one-library",storageBucket:"bady-one-library.firebasestorage.app",messagingSenderId:"777278942698",appId:"1:777278942698:android:9f0e01733cbfe22d2f9693"};
+const ADMIN_EMAIL="adam5zuber25@gmail.com",firebaseApp=initializeApp(firebaseConfig),auth=getAuth(firebaseApp),db=getDatabase(firebaseApp),$=id=>document.getElementById(id);let allItems=[],activeCategory="Zote";
+$("loginBtn").onclick=async()=>{ $("authMsg").textContent="Inaingia...";try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("authMsg").textContent="Imeshindikana kuingia: "+e.message}};
+$("signupBtn").onclick=async()=>{ $("authMsg").textContent="Inatengeneza akaunti...";try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("authMsg").textContent="Imeshindikana kujisajili: "+e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);
+document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderItems()});
+function getDrivePreview(link){const m=(link||"").match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);return m?"https://drive.google.com/file/d/"+m[1]+"/preview":""}
+function renderItems(){const list=allItems.filter(x=>activeCategory==="Zote"||x.category===activeCategory);$("catalog").innerHTML="";$("catalogStatus").textContent="Bidhaa zilizopatikana: "+list.length+(activeCategory==="Zote"?" (makundi yote)":" ("+activeCategory+")");if(!list.length){$("catalog").innerHTML='<p class="muted">Bado hakuna bidhaa katika kundi hili.</p>';return}list.forEach(x=>{const d=document.createElement("div");d.className="item";const t=document.createElement("strong");t.textContent=x.title||"Bila jina";const m=document.createElement("div");m.className="muted";m.textContent=x.category||"";const p=document.createElement("p");p.textContent=x.description||"";d.append(t,m,p);const preview=getDrivePreview(x.link);if(preview){const f=document.createElement("iframe");f.className="video-frame";f.src=preview;f.allow="autoplay";f.allowFullscreen=true;f.loading="lazy";d.append(f)}else if(x.link&&/\.(mp4|webm|ogg)(\?.*)?$/i.test(x.link)){const v=document.createElement("video");v.controls=true;v.src=x.link;d.append(v)}else if(x.link){const a=document.createElement("a");a.href=x.link;a.target="_blank";a.rel="noopener";a.textContent="Fungua maudhui";a.style.color="#e5bd55";d.append(a)}$("catalog").append(d)})}
+$("addItemBtn").onclick=async()=>{const title=$("itemTitle").value.trim();if(!title){$("saveMsg").textContent="Andika jina la bidhaa kwanza.";return}const btn=$("addItemBtn");btn.disabled=true;$("saveMsg").textContent="Inahifadhi bidhaa...";try{const newRef=await push(ref(db,"libraryItems"),{title,category:$("itemCategory").value,description:$("itemDescription").value.trim(),link:$("itemLink").value.trim(),createdAt:Date.now()});$("saveMsg").textContent="Imehifadhiwa. Namba ya bidhaa: "+newRef.key;$("itemTitle").value="";$("itemDescription").value="";$("itemLink").value=""}catch(e){$("saveMsg").textContent="Imeshindikana kuhifadhi: "+e.message}finally{btn.disabled=false}};
+onValue(ref(db,"libraryItems"),snap=>{allItems=[];snap.forEach(child=>{const v=child.val();if(v&&typeof v==="object")allItems.push(v)});allItems.reverse();renderItems()},err=>{$("catalogStatus").textContent="Hitilafu ya kusoma Firebase: "+err.message;$("catalog").textContent="Maktaba haikuweza kusomwa."});
+onAuthStateChanged(auth,user=>{$("auth").style.display=user?"none":"block";$("app").style.display=user?"block":"none";if(user){$("userLabel").textContent=user.email||"Mteja";$("adminPanel").style.display=user.email===ADMIN_EMAIL?"block":"none"}else $("adminPanel").style.display="none"});
+</script></body></html>
