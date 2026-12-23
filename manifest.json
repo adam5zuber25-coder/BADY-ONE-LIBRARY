@@ -1,0 +1,19 @@
+{
+  "name": "BADY ONE LIBRARY",
+  "short_name": "BADY ONE",
+  "description": "Tazama Movies, Series, Nyimbo, Qaswida na Cartoon kupitia BADY ONE LIBRARY.",
+  "start_url": "/BADY-ONE-LIBRARY/",
+  "scope": "/BADY-ONE-LIBRARY/",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#111111",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://placehold.co/512x512/111111/D4AF37.png?text=BADY+ONE",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
