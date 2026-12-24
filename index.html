@@ -52,11 +52,15 @@ button{background:var(--gold);color:#17130a;border:0;font-weight:800;cursor:poin
 <video id="videoPlayer" controls playsinline></video><iframe id="playerFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
 <p class="muted">Tumia controls za player: Play, Pause, mbele/nyuma na Fullscreen.</p></section>
 <section id="adminPanel" class="panel" style="display:none">
-<h2>Admin — Ongeza kwenye maktaba</h2><input id="itemTitle" placeholder="Jina la movie / wimbo">
+<h2>Admin — Simamia maktaba</h2><p class="muted">Unaweza kuongeza, kuhariri, kubadilisha cover na kufuta maudhui.</p><input id="itemTitle" placeholder="Jina la movie / wimbo">
 <select id="itemCategory"><option>Movies</option><option>Series</option><option>Nyimbo</option><option>Qaswida</option><option>Cartoon</option></select>
-<input id="itemDescription" placeholder="Maelezo mafupi (hiari)"><input id="itemLink" type="url" placeholder="Google Drive share link au MP4 link">
-<button id="addItemBtn">HIFADHI KWENYE MAKTABA</button>
-<p class="notice">Weka kiungo cha video kinachoweza kufunguliwa. Google Drive hutumia preview; MP4 inaweza kucheza ndani ya player.</p><p id="saveMsg" class="muted"></p>
+<input id="itemDescription" placeholder="Maelezo mafupi (hiari)">
+<label for="itemPoster" class="muted" style="display:block;margin:10px 0 4px">Picha ya cover kutoka Gallery ya simu</label>
+<input id="itemPoster" type="file" accept="image/*">
+<div id="posterPreviewBox" style="display:none;margin:8px 0"><img id="posterPreview" alt="Preview ya cover" style="width:110px;height:150px;object-fit:cover;border-radius:9px;border:1px solid #65552f"><p id="posterStatus" class="muted">Cover imechaguliwa.</p></div>
+<input id="itemLink" type="url" placeholder="Google Drive share link au MP4 link">
+<div class="row"><button id="addItemBtn">HIFADHI KWENYE MAKTABA</button><button id="cancelEditBtn" class="secondary" style="display:none">GHAIRI EDIT</button></div>
+<p class="notice">Chagua cover kutoka Gallery. Wakati wa kuhariri, acha bila kuchagua picha ili kubakiza cover ya sasa.</p><p id="saveMsg" class="muted"></p><hr style="border-color:#2b3140"><h2>Orodha ya kusimamia</h2><div id="adminItems" class="muted">Inapakia...</div>
 </section>
 <div class="panel"><h2>Malipo na mawasiliano</h2><p class="muted">Movies, Series, Nyimbo, Qaswida na Cartoon. Bei: <b style="color:var(--gold)">TSh 500 tu</b>.</p>
 <p>Simu: <span class="phone">0671393405</span><br>Simu: <span class="phone">0656261522</span></p>
@@ -67,7 +71,7 @@ button{background:var(--gold);color:#17130a;border:0;font-weight:800;cursor:poin
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getDatabase,ref,push,onValue}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import{getDatabase,ref,push,onValue,update,remove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 /* Firebase settings zilizokuwepo kwenye tovuti yako */
 const firebaseConfig={
@@ -82,7 +86,25 @@ const firebaseConfig={
 const ADMIN_EMAIL="adam5zuber25@gmail.com";
 const appFirebase=initializeApp(firebaseConfig),auth=getAuth(appFirebase),db=getDatabase(appFirebase);
 const $=id=>document.getElementById(id);
-let allItems=[],activeCategory="Zote",posterCache={};
+let allItems=[],activeCategory="Zote",posterCache={},selectedPosterData="",editingId=null;
+
+// Hupunguza cover kabla ya kuihifadhi kwenye Realtime Database.
+async function compressCover(file){
+ if(!file || !file.type.startsWith("image/")) throw new Error("Chagua picha ya JPG, PNG au WEBP.");
+ const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error("Imeshindikana kusoma picha."));r.readAsDataURL(file)});
+ const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error("Picha haijafunguka."));im.src=dataUrl});
+ const maxW=600,maxH=850,scale=Math.min(1,maxW/img.width,maxH/img.height);
+ const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+ canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL("image/jpeg",0.72);
+}
+$("itemPoster").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0];selectedPosterData="";
+ if(!file){$("posterPreviewBox").style.display="none";return}
+ $("posterStatus").textContent="Inapunguza picha...";$("posterPreviewBox").style.display="block";
+ try{selectedPosterData=await compressCover(file);$("posterPreview").src=selectedPosterData;$("posterStatus").textContent="Cover tayari. Itahifadhiwa pamoja na movie."}
+ catch(err){$("posterStatus").textContent=err.message;selectedPosterData=""}
+});
 
 $("loginBtn").onclick=async()=>{$("authMsg").textContent="Inaingia...";try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("authMsg").textContent="Imeshindikana kuingia: "+e.message}};
 $("signupBtn").onclick=async()=>{$("authMsg").textContent="Inatengeneza akaunti...";try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("authMsg").textContent=e.message}};
@@ -150,6 +172,32 @@ function showPoster(src,title,el){
  el.innerHTML="";let im=document.createElement("img");im.src=src;im.alt=title;im.loading="lazy";
  im.onerror=()=>{el.innerHTML='<div class="poster-fallback"></div>';el.firstChild.textContent=title};el.append(im);
 }
+function renderAdminItems(){
+ const box=$("adminItems"); if(!box)return;
+ if(!allItems.length){box.textContent="Bado hakuna maudhui.";return}
+ box.innerHTML="";
+ allItems.forEach(x=>{
+  const row=document.createElement("div");row.style.cssText="padding:10px 0;border-bottom:1px solid #303747";
+  const name=document.createElement("strong");name.textContent=x.title+" • "+x.category;
+  const actions=document.createElement("div");actions.className="row";
+  const edit=document.createElement("button");edit.textContent="HARIRI";edit.className="secondary";edit.onclick=()=>startEdit(x);
+  const del=document.createElement("button");del.textContent="FUTA";del.style.background="#b93838";del.style.color="white";del.onclick=()=>deleteItem(x);
+  actions.append(edit,del);row.append(name,actions);box.append(row);
+ });
+}
+function startEdit(x){
+ editingId=x.id;$("itemTitle").value=x.title||"";$("itemCategory").value=x.category||"Movies";$("itemDescription").value=x.description||"";$("itemLink").value=x.link||"";
+ selectedPosterData="";$("itemPoster").value="";
+ if(x.posterUrl){$("posterPreviewBox").style.display="block";$("posterPreview").src=x.posterUrl;$("posterStatus").textContent="Cover ya sasa. Chagua picha mpya kuibadilisha."}else{$("posterPreviewBox").style.display="none"}
+ $("addItemBtn").textContent="HIFADHI MABADILIKO";$("cancelEditBtn").style.display="block";$("saveMsg").textContent="Unahariri: "+x.title;$("adminPanel").scrollIntoView({behavior:"smooth"});
+}
+function clearEditor(){editingId=null;$("itemTitle").value="";$("itemDescription").value="";$("itemLink").value="";$("itemPoster").value="";selectedPosterData="";$("posterPreviewBox").style.display="none";$("posterPreview").removeAttribute("src");$("addItemBtn").textContent="HIFADHI KWENYE MAKTABA";$("cancelEditBtn").style.display="none";}
+async function deleteItem(x){
+ if(!confirm("Una uhakika unataka kufuta: "+x.title+"? Kitafutwa kabisa kwenye maktaba."))return;
+ try{await remove(ref(db,"libraryItems/"+x.id));if(editingId===x.id)clearEditor();$("saveMsg").textContent="Kimefutwa: "+x.title}
+ catch(e){alert("Imeshindikana kufuta. Hakikisha ruhusa za Firebase zimewekwa: "+e.message)}
+}
+$("cancelEditBtn").onclick=()=>{clearEditor();$("saveMsg").textContent="Umeghairi kuhariri."};
 function renderItems(){
  const term=$("searchInput").value.trim().toLowerCase();
  const list=allItems.filter(x=>(activeCategory==="Zote"||x.category===activeCategory)&&(!term||((x.title||"")+" "+(x.description||"")+" "+(x.category||"")).toLowerCase().includes(term)));
@@ -171,17 +219,19 @@ $("closePlayer").onclick=()=>{$("videoPlayer").pause();$("videoPlayer").removeAt
 $("addItemBtn").onclick=async()=>{
  let title=$("itemTitle").value.trim();if(!title){alert("Andika jina la movie kwanza.");return}
  $("saveMsg").textContent="Inahifadhi...";
+ const data={title,category:$("itemCategory").value,description:$("itemDescription").value.trim(),link:$("itemLink").value.trim(),updatedAt:Date.now()};
+ if(selectedPosterData)data.posterUrl=selectedPosterData;
  try{
-  await push(ref(db,"libraryItems"),{title,category:$("itemCategory").value,description:$("itemDescription").value.trim(),link:$("itemLink").value.trim(),createdAt:Date.now()});
-  $("itemTitle").value=$("itemDescription").value=$("itemLink").value="";
-  $("saveMsg").textContent="Imehifadhiwa. Orodha inasasishwa.";
-  alert("Bidhaa imehifadhiwa.");
+  if(editingId){await update(ref(db,"libraryItems/"+editingId),data);$("saveMsg").textContent="Mabadiliko yamehifadhiwa.";alert("Mabadiliko yamehifadhiwa.")}
+  else{data.createdAt=Date.now();data.posterUrl=selectedPosterData||"";await push(ref(db,"libraryItems"),data);$("saveMsg").textContent="Imehifadhiwa kwenye maktaba.";alert("Bidhaa imehifadhiwa.")}
+  clearEditor();
  }catch(e){$("saveMsg").textContent="Imeshindikana: "+e.message;alert("Imeshindikana: "+e.message)}
 };
+
 onValue(ref(db,"libraryItems"),snapshot=>{
  allItems=collectItems(snapshot.val());
  allItems.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
- renderItems();
+ renderItems();renderAdminItems();
 },error=>{
  $("catalog").textContent="Tatizo la kusoma maktaba: "+error.message;
 });
