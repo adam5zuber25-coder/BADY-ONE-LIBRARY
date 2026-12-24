@@ -82,6 +82,11 @@ input,select,button,textarea{border-radius:9px}button{background:linear-gradient
 <div class="row"><button id="addItemBtn">HIFADHI KWENYE MAKTABA</button><button id="cancelEditBtn" class="secondary" style="display:none">GHAIRI</button></div>
 <p class="notice">Chagua cover kutoka Gallery. Ukiwa unabadilisha filamu, chagua picha mpya ili kubadilisha cover; usipochagua mpya, cover ya sasa itabaki.</p><p class="muted">Admin anaweza kubadilisha taarifa/cover au kufuta filamu. Maoni ya wateja yanahitaji ruhusa ya Firebase kwa sehemu ya feedback.</p><p id="saveMsg" class="muted"></p>
 </section>
+<section id="adminFeedbackPanel" class="panel" style="display:none">
+<h2>ADMIN — MAONI YA WATEJA</h2>
+<p class="muted">Maoni yote yaliyotumwa na wateja. Unaweza kufuta maoni yasiyofaa.</p>
+<div id="adminFeedbackList"><p class="muted">Inapakia maoni...</p></div>
+</section>
 <div class="panel"><h2>Malipo na mawasiliano</h2><p class="muted">Movies, Series, Nyimbo, Qaswida na Cartoon. Bei: <b style="color:var(--gold)">TSh 500 tu</b>.</p>
 <p>Simu: <span class="phone">0671393405</span><br>Simu: <span class="phone">0656261522</span></p>
 <p class="muted">BADY ONE LIBRARY — AMANI ITAWALE HESHIMA KITU CHA BURE.</p></div>
@@ -260,9 +265,36 @@ onValue(ref(db,"libraryItems"),snapshot=>{
 },error=>{
  $("catalog").textContent="Tatizo la kusoma maktaba: "+error.message;
 });
+function loadAdminFeedback(){
+ const box=$("adminFeedbackList");
+ onValue(ref(db,"feedback"),snapshot=>{
+  const all=snapshot.val()||{}; const rows=[];
+  for(const [itemKey,group] of Object.entries(all)){
+   if(!group||typeof group!=="object") continue;
+   for(const [feedbackId,value] of Object.entries(group)){
+    if(value&&typeof value==="object") rows.push({itemKey,feedbackId,...value});
+   }
+  }
+  rows.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+  box.innerHTML="";
+  if(!rows.length){box.innerHTML='<p class="muted">Bado hakuna maoni ya wateja.</p>';return;}
+  rows.forEach(entry=>{
+   const card=document.createElement("div");card.className="feedback-entry";
+   const who=document.createElement("b");who.textContent=entry.user||"Mteja";
+   const msg=document.createElement("p");msg.textContent=entry.message||"";
+   const date=document.createElement("small");date.className="muted";date.textContent=entry.createdAt?new Date(Number(entry.createdAt)).toLocaleString("sw-TZ"):"Tarehe haipo";
+   const del=document.createElement("button");del.textContent="FUTA MAONI";del.className="danger";del.style.marginTop="6px";
+   del.onclick=async()=>{if(!confirm("Una uhakika unataka kufuta maoni haya?"))return;try{await remove(ref(db,"feedback/"+entry.itemKey+"/"+entry.feedbackId));alert("Maoni yamefutwa.");}catch(err){alert("Imeshindikana kufuta maoni: "+err.message);}};
+   card.append(who,msg,date,del);box.append(card);
+  });
+ },error=>{box.textContent="Imeshindikana kusoma maoni: "+error.message;});
+}
+
 onAuthStateChanged(auth,u=>{
  $("auth").style.display=u?"none":"block";$("app").style.display=u?"block":"none";
- if(u){$("userLabel").textContent=u.email||"Mteja";$("adminPanel").style.display=u.email===ADMIN_EMAIL?"block":"none"}
+ const isAdmin=!!(u&&u.email===ADMIN_EMAIL);
+ if(u){$("userLabel").textContent=u.email||"Mteja";$("adminPanel").style.display=isAdmin?"block":"none";$("adminFeedbackPanel").style.display=isAdmin?"block":"none";if(isAdmin)loadAdminFeedback();}
+ else{$("adminPanel").style.display="none";$("adminFeedbackPanel").style.display="none";}
 });
 </script>
 <script>
