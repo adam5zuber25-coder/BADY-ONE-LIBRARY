@@ -1,40 +1,152 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sw">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BADY ONE LIBRARY</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#090e1b;color:#fff;font-family:Arial,sans-serif}header{background:#101a30;padding:20px;text-align:center}header h2{color:#e5bd55;margin:0}nav{display:flex;justify-content:space-around;padding:14px;background:#15213a}button{background:#d9ad42;color:#101522;border:0;padding:11px;border-radius:7px;font-weight:bold;cursor:pointer;margin:4px}input,select{width:100%;padding:13px;margin:7px 0;background:#18243b;color:white;border:1px solid #34415a;border-radius:7px}.container{padding:15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.movie{background:#17243b;border-radius:10px;overflow:hidden;padding-bottom:8px}.movie img{width:100%;height:190px;object-fit:cover;background:#0c1424}.movie p{padding:0 10px;overflow-wrap:anywhere}#player{display:none;background:#111;padding:12px;margin-top:15px;border-radius:10px}video{width:100%;max-height:400px;background:black}#admin{display:none;background:#17243b;padding:15px;margin-top:20px;border-radius:10px}.field-label{display:block;margin-top:12px;color:#e5bd55;font-size:14px}.hint{color:#b9c3d6;font-size:12px;line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:4px}.status{padding:10px;background:#101a30;border-radius:8px;margin:10px 0;white-space:pre-wrap}.movie button{margin:4px 8px}.movie .play{margin-left:10px}small{color:#e5bd55}@media(max-width:360px){.grid{grid-template-columns:1fr}}
-</style></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <title>BADY ONE LIBRARY</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101014;--panel:#1b1b22;--gold:#e5bd55;--muted:#aaa}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:#fff;font:16px Arial,sans-serif}
+    header{padding:22px 18px;background:linear-gradient(135deg,#24202a,#111);border-bottom:1px solid #38333b}
+    .brand{font-size:25px;font-weight:800;letter-spacing:1px;color:var(--gold)} header p{margin:7px 0 0;color:#ccc}
+    main{max-width:760px;margin:auto;padding:16px}
+    .panel{background:var(--panel);border:1px solid #33313a;border-radius:15px;padding:16px;margin:14px 0}
+    h2{font-size:19px;margin:0 0 12px} input,select,button{width:100%;padding:13px;border-radius:10px;border:1px solid #45434b;background:#111116;color:#fff;margin:6px 0;font-size:15px}
+    button{background:var(--gold);color:#17130a;border:0;font-weight:700;cursor:pointer}
+    button.secondary{background:#34313a;color:white;border:1px solid #555}
+    .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+    .tabs{display:flex;gap:8px;overflow:auto}.tabs button{white-space:nowrap;width:auto;padding:10px 14px}
+    .item{padding:12px 0;border-bottom:1px solid #393740}.item:last-child{border:0}
+    .item strong{color:var(--gold)} .muted{color:var(--muted);font-size:13px}
+    #app{display:none}.notice{color:#f0d98f;font-size:13px;line-height:1.5}
+    footer{text-align:center;color:#888;padding:24px;font-size:12px}
+  </style>
+</head>
 <body>
-<header><h2>🎬 BADY ONE LIBRARY</h2><p>MOVIES • SERIES • MUSIC • QASWIDA</p><small>AMANI ITAWALE HESHIMA KITU CHA BURE</small></header>
-<nav><button onclick="home()">HOME</button><button onclick="showAdmin()">ADMIN</button></nav>
-<div class="container"><input id="search" placeholder="Tafuta movie..." oninput="render()"><div id="movies" class="grid"></div>
-<div id="player"><h3 id="playingTitle">Movie</h3><video id="video" controls playsinline preload="metadata"></video><button onclick="closePlayer()">Funga video</button></div>
-<div id="admin"><h3>⚙️ ADMIN - ADAM BADY</h3>
-<label class="field-label" for="title">Jina la movie</label><input id="title" placeholder="Andika jina la movie">
-<label class="field-label" for="coverFile">Picha ya cover</label><input id="coverFile" type="file" accept="image/*"><div class="hint">Chagua picha kutoka Gallery ya simu yako.</div>
-<label class="field-label" for="videoFile">Video ya movie</label><input id="videoFile" type="file" accept="video/*"><div class="hint">Chagua video kutoka kwenye simu. Video itapakiwa Cloudinary; tumia Wi-Fi au data ya kutosha kwa video kubwa.</div>
-<div id="uploadStatus" class="status" role="status">Tayari kupakia.</div><button id="saveBtn" onclick="addMovie()">PAKIA NA ONGEZA MOVIE</button>
-<p class="hint">Cover na video zinahifadhiwa Cloudinary. Orodha ya movie ya toleo hili inahifadhiwa kwenye kifaa hiki (local storage), si database ya pamoja kwa wateja wote.</p><hr><h3>Simamia movie</h3><div id="manage"></div></div></div>
-<script>
-// Cloudinary public upload configuration (do not put API Secret in browser code)
-const CLOUD_NAME='ub6nnaum';
-const UPLOAD_PRESET='bady_library';
-let movies=JSON.parse(localStorage.getItem('badyMovies')||'[]');
-let editingIndex=-1;
-function save(){localStorage.setItem('badyMovies',JSON.stringify(movies));render();}
-function safeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function render(){const q=document.getElementById('search').value.toLowerCase();const box=document.getElementById('movies');box.innerHTML='';movies.forEach((m,i)=>{if(!m.title.toLowerCase().includes(q))return;const card=document.createElement('div');card.className='movie';const img=document.createElement('img');img.src=m.cover||'';img.alt='Cover '+m.title;img.onerror=()=>img.style.display='none';const p=document.createElement('p');p.textContent=m.title;const b=document.createElement('button');b.className='play';b.textContent='▶ TAZAMA';b.onclick=()=>playMovie(i);card.append(img,p,b);box.append(card);});manage();}
-function playMovie(i){const m=movies[i],v=document.getElementById('video');document.getElementById('playingTitle').textContent=m.title;document.getElementById('player').style.display='block';v.src=m.url;v.load();v.play().catch(()=>{});document.getElementById('player').scrollIntoView({behavior:'smooth'});}
-function closePlayer(){const v=document.getElementById('video');v.pause();v.removeAttribute('src');v.load();document.getElementById('player').style.display='none';}
-function showAdmin(){const p=prompt('Ingiza password ya admin');if(p==='1234'){document.getElementById('admin').style.display='block';manage();}else if(p!==null)alert('Password si sahihi');}
-function setStatus(t){document.getElementById('uploadStatus').textContent=t;}
-function uploadToCloudinary(file,type){return new Promise((resolve,reject)=>{const endpoint=`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${type}/upload`;const data=new FormData();data.append('file',file);data.append('upload_preset',UPLOAD_PRESET);data.append('folder','BADY_ONE_LIBRARY');const xhr=new XMLHttpRequest();xhr.open('POST',endpoint);xhr.upload.onprogress=e=>{if(e.lengthComputable)setStatus(`Inapakia ${file.name}: ${Math.round(e.loaded/e.total*100)}%`);};xhr.onload=()=>{let r={};try{r=JSON.parse(xhr.responseText)}catch{}if(xhr.status>=200&&xhr.status<300&&r.secure_url)resolve(r.secure_url);else reject(new Error(r.error?.message||'Upload imeshindikana. Hakiki preset na aina ya faili.'));};xhr.onerror=()=>reject(new Error('Tatizo la mtandao wakati wa kupakia.'));xhr.send(data);});}
-async function addMovie(){const title=document.getElementById('title').value.trim();const coverFile=document.getElementById('coverFile').files[0];const videoFile=document.getElementById('videoFile').files[0];if(!title){alert('Andika jina la movie kwanza.');return;}if(editingIndex<0&&!videoFile){alert('Chagua video kutoka kwenye simu.');return;}if(coverFile&&!coverFile.type.startsWith('image/')){alert('Chagua picha ya cover.');return;}if(videoFile&&!videoFile.type.startsWith('video/')){alert('Chagua faili la video.');return;}const btn=document.getElementById('saveBtn');btn.disabled=true;try{let cover=editingIndex>=0?movies[editingIndex].cover:'';let url=editingIndex>=0?movies[editingIndex].url:'';if(coverFile){setStatus('Inapakia cover...');cover=await uploadToCloudinary(coverFile,'image');}if(videoFile){setStatus('Inapakia video...');url=await uploadToCloudinary(videoFile,'video');}const item={title,cover,url};if(editingIndex>=0){movies[editingIndex]=item;editingIndex=-1;}else movies.unshift(item);save();document.getElementById('title').value='';document.getElementById('coverFile').value='';document.getElementById('videoFile').value='';btn.textContent='PAKIA NA ONGEZA MOVIE';setStatus('Imekamilika! Movie imehifadhiwa.');alert('Movie imeongezwa/kusasishwa!');}catch(e){setStatus('Hitilafu: '+e.message);alert('Upload haikukamilika: '+e.message);}finally{btn.disabled=false;}}
-function manage(){const box=document.getElementById('manage');if(!box)return;box.innerHTML='';movies.forEach((m,i)=>{const row=document.createElement('div');row.className='status';const name=document.createElement('div');name.textContent=m.title;const actions=document.createElement('div');actions.className='actions';const edit=document.createElement('button');edit.textContent='BADILI';edit.onclick=()=>editMovie(i);const del=document.createElement('button');del.textContent='FUTA';del.onclick=()=>deleteMovie(i);actions.append(edit,del);row.append(name,actions);box.append(row);});if(!movies.length)box.textContent='Bado hakuna movie.';}
-function editMovie(i){editingIndex=i;document.getElementById('title').value=movies[i].title;document.getElementById('coverFile').value='';document.getElementById('videoFile').value='';document.getElementById('saveBtn').textContent='HIFADHI MABADILIKO';setStatus('Chagua cover mpya na/au video mpya. Ukiacha tupu, ya zamani itabaki.');document.getElementById('admin').scrollIntoView({behavior:'smooth'});}
-function deleteMovie(i){if(confirm('Una uhakika unataka kufuta movie kwenye orodha hii?')){movies.splice(i,1);save();}}
-function home(){document.getElementById('admin').style.display='none';closePlayer();}
-render();
-</script></body></html>
+<header><div class="brand">🎬 BADY ONE LIBRARY</div><p>MOVIES • SERIES • NYIMBO • QASWIDA • CARTOON</p></header>
+<main>
+  <section id="auth" class="panel">
+    <h2>Karibu BADY ONE LIBRARY</h2>
+    <p class="muted">Ingia au fungua akaunti ili kuona maktaba.</p>
+    <input id="email" type="email" placeholder="Barua pepe">
+    <input id="password" type="password" placeholder="Password (angalau herufi 6)">
+    <div class="row"><button id="loginBtn">Ingia</button><button id="signupBtn" class="secondary">Jisajili</button></div>
+    <p id="authMsg" class="notice">Tumia barua pepe na password yako.</p>
+  </section>
+
+  <section id="app">
+    <div class="panel">
+      <div class="row" style="align-items:center"><div><strong id="userLabel"></strong><div class="muted">Akaunti yako</div></div><button id="logoutBtn" class="secondary">Toka</button></div>
+    </div>
+    <div class="panel">
+      <h2>Maktaba yetu</h2>
+      <div class="tabs">
+        <button data-cat="Zote">Zote</button><button data-cat="Movies">Movies</button>
+        <button data-cat="Series">Series</button><button data-cat="Nyimbo">Nyimbo</button>
+        <button data-cat="Qaswida">Qaswida</button><button data-cat="Cartoon">Cartoon</button>
+      </div>
+      <div id="catalog"><p class="muted">Inapakia bidhaa...</p></div>
+    </div>
+    <section id="adminPanel" class="panel" style="display:none">
+      <h2>Admin — Ongeza bidhaa</h2>
+      <input id="itemTitle" placeholder="Jina la movie / wimbo">
+      <select id="itemCategory"><option>Movies</option><option>Series</option><option>Nyimbo</option><option>Qaswida</option><option>Cartoon</option></select>
+      <input id="itemDescription" placeholder="Maelezo mafupi">
+      <input id="itemLink" type="url" placeholder="Kiungo cha maudhui (hiari)">
+      <button id="addItemBtn">Hifadhi kwenye maktaba</button>
+      <p class="notice">Admin email ya awali imewekwa kwenye code kama admin@example.com. Badilisha kabla ya kutumia.</p>
+    </section>
+    <div class="panel">
+      <h2>Malipo na msaada</h2>
+      <p class="muted">Bei na uthibitisho wa malipo utawekwa na msimamizi. Wasiliana na BADY ONE LIBRARY kupitia namba za biashara zilizotolewa na mmiliki.</p>
+    </div>
+  </section>
+</main>
+<footer>BADY ONE LIBRARY • Amani itawale, heshima kitu cha bure.</footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getDatabase, ref, push, onValue, query, orderByChild } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBO0CjR8CpDZTZpGhFc9T5lz9rtcrFCp8w",
+    authDomain: "bady-one-library.firebaseapp.com",
+    databaseURL: "https://bady-one-library-default-rtdb.firebaseio.com",
+    projectId: "bady-one-library",
+    storageBucket: "bady-one-library.firebasestorage.app",
+    messagingSenderId: "777278942698",
+    appId: "1:777278942698:android:9f0e01733cbfe22d2f9693"
+  };
+
+  // BADILISHA hii iwe email yako halisi ya admin kabla ya kuitumia.
+  const ADMIN_EMAIL = "admin@example.com";
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+  const $ = id => document.getElementById(id);
+  let allItems = [];
+  let activeCategory = "Zote";
+
+  $("loginBtn").onclick = async () => {
+    $("authMsg").textContent = "Inaingia...";
+    try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value); }
+    catch(e) { $("authMsg").textContent = e.message; }
+  };
+  $("signupBtn").onclick = async () => {
+    $("authMsg").textContent = "Inatengeneza akaunti...";
+    try { await createUserWithEmailAndPassword(auth, $("email").value.trim(), $("password").value); }
+    catch(e) { $("authMsg").textContent = e.message; }
+  };
+  $("logoutBtn").onclick = () => signOut(auth);
+  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
+    activeCategory = b.dataset.cat; renderItems();
+  });
+
+  function renderItems() {
+    const list = allItems.filter(x => activeCategory === "Zote" || x.category === activeCategory);
+    $("catalog").innerHTML = "";
+    if (!list.length) { $("catalog").innerHTML = '<p class="muted">Bado hakuna bidhaa katika kundi hili. Rudi baadaye.</p>'; return; }
+    list.forEach(x => {
+      const div = document.createElement("div"); div.className = "item";
+      const title = document.createElement("strong"); title.textContent = x.title || "Bila jina";
+      const meta = document.createElement("div"); meta.className = "muted"; meta.textContent = x.category || "";
+      const desc = document.createElement("p"); desc.textContent = x.description || ""; 
+      div.append(title, meta, desc);
+      if (x.link) { const a = document.createElement("a"); a.href = x.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Fungua maudhui"; a.style.color = "#e5bd55"; div.append(a); }
+      $("catalog").append(div);
+    });
+  }
+
+  $("addItemBtn").onclick = async () => {
+    const title = $("itemTitle").value.trim();
+    if (!title) { alert("Andika jina la bidhaa kwanza."); return; }
+    try {
+      await push(ref(db, "libraryItems"), {
+        title, category: $("itemCategory").value,
+        description: $("itemDescription").value.trim(),
+        link: $("itemLink").value.trim(), createdAt: Date.now()
+      });
+      $("itemTitle").value = $("itemDescription").value = $("itemLink").value = "";
+      alert("Bidhaa imehifadhiwa.");
+    } catch(e) { alert("Imeshindikana: " + e.message); }
+  };
+
+  onValue(query(ref(db, "libraryItems"), orderByChild("createdAt")), snap => {
+    allItems = [];
+    snap.forEach(child => allItems.unshift(child.val()));
+    renderItems();
+  }, err => { $("catalog").textContent = "Tatizo la kusoma maktaba: " + err.message; });
+
+  onAuthStateChanged(auth, user => {
+    $("auth").style.display = user ? "none" : "block";
+    $("app").style.display = user ? "block" : "none";
+    if (user) {
+      $("userLabel").textContent = user.email || "Mteja";
+      $("adminPanel").style.display = user.email === ADMIN_EMAIL ? "block" : "none";
+    }
+  });
+</script>
+</body>
+</html>
