@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -6,157 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BADY ONE LIBRARY</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090e1b;color:white;font-family:Arial}
-header{background:#101a30;padding:20px;text-align:center}
-header h2{color:#e5bd55;margin:0}
-nav{display:flex;justify-content:space-around;padding:14px;background:#15213a}
-button{background:#d9ad42;color:#101522;border:0;padding:11px;border-radius:7px;font-weight:bold}
-input{width:100%;padding:13px;margin:7px 0;background:#18243b;color:white;border:1px solid #34415a;border-radius:7px}
-.container{padding:15px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
-.movie{background:#17243b;border-radius:10px;overflow:hidden}
-.movie img{width:100%;height:190px;object-fit:cover}
-.movie p{padding:0 10px}
-.movie button{margin:0 10px 12px}
-#player{display:none;background:#111;padding:12px;margin-top:15px;border-radius:10px}
-video{width:100%;max-height:400px;background:black}
-#admin{display:none;background:#17243b;padding:15px;margin-top:20px;border-radius:10px}
-small{color:#e5bd55}
+*{box-sizing:border-box}body{margin:0;background:#090e1b;color:#fff;font-family:Arial,sans-serif}header{background:#101a30;padding:20px;text-align:center}header h2{color:#e5bd55;margin:0}header p{font-size:13px}nav{display:flex;justify-content:space-around;padding:14px;background:#15213a;gap:10px}button{background:#d9ad42;color:#101522;border:0;padding:11px;border-radius:7px;font-weight:bold;cursor:pointer}input,select{width:100%;padding:13px;margin:7px 0;background:#18243b;color:white;border:1px solid #34415a;border-radius:7px}.container{padding:15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.movie{background:#17243b;border-radius:10px;overflow:hidden}.movie img{width:100%;height:190px;object-fit:cover;background:#101a30}.movie p{padding:0 10px;overflow-wrap:anywhere}.movie button{margin:0 10px 12px}#player{display:none;background:#111;padding:12px;margin-top:15px;border-radius:10px}video{width:100%;max-height:400px;background:#000}#admin{display:none;background:#17243b;padding:15px;margin-top:20px;border-radius:10px}.manage-item{background:#101a30;padding:10px;border-radius:8px;margin:9px 0;overflow-wrap:anywhere}.manage-item button{margin:5px 5px 0 0}.preview{display:none;width:110px;height:150px;object-fit:cover;border-radius:7px;margin:5px 0}small{color:#e5bd55}.hint{font-size:12px;color:#c5ccda;line-height:1.5}
 </style>
 </head>
 <body>
-
-<header>
-<h2>🎬 BADY ONE LIBRARY</h2>
-<p>MOVIES • SERIES • MUSIC • QASWIDA</p>
-<small>AMANI ITAWALE HESHIMA KITU CHA BURE</small>
-</header>
-
-<nav>
-<button onclick="home()">HOME</button>
-<button onclick="showAdmin()">ADMIN</button>
-</nav>
-
+<header><h2>🎬 BADY ONE LIBRARY</h2><p>MOVIES • SERIES • MUSIC • QASWIDA</p><small>AMANI ITAWALE HESHIMA KITU CHA BURE</small></header>
+<nav><button onclick="home()">HOME</button><button onclick="showAdmin()">ADMIN</button></nav>
 <div class="container">
 <input id="search" placeholder="Tafuta movie..." oninput="render()">
-
 <div id="movies" class="grid"></div>
-
-<div id="player">
-<h3 id="playingTitle">Movie</h3>
-<video id="video" controls playsinline></video>
-<button onclick="closePlayer()">Funga video</button>
-</div>
-
+<div id="player"><h3 id="playingTitle">Movie</h3><video id="video" controls playsinline></video><button onclick="closePlayer()">Funga video</button></div>
 <div id="admin">
 <h3>⚙️ ADMIN - ADAM BADY</h3>
 <input id="title" placeholder="Jina la movie">
-<input id="cover" placeholder="Link ya picha ya cover">
+<label for="coverFile">Chagua picha ya cover kutoka kwenye simu:</label>
+<input id="coverFile" type="file" accept="image/*" onchange="previewCover(event)">
+<img id="coverPreview" class="preview" alt="Cover preview">
+<p class="hint">Picha itapunguzwa ukubwa ili kuhifadhi nafasi kwenye simu. Unaweza pia kutumia link ya picha hapa chini.</p>
+<input id="coverUrl" placeholder="Au weka link ya picha (si lazima)">
 <input id="url" placeholder="Link ya video (MP4)">
-<button onclick="addMovie()">ONGEZA MOVIE</button>
-<p><small>Simamia movie zako hapa.</small></p>
+<button id="saveButton" onclick="addMovie()">ONGEZA MOVIE</button>
+<button id="cancelEdit" onclick="cancelEdit()" style="display:none">ACHA KUBADILI</button>
+<p><small>Simamia movie zako hapa. BADILI hubadilisha jina, cover na link ya video; FUTA huondoa movie.</small></p>
 <div id="manage"></div>
 </div>
 </div>
-
 <script>
-let movies=JSON.parse(localStorage.getItem("badyMovies")||"[]");
-
-function save(){
- localStorage.setItem("badyMovies",JSON.stringify(movies));
- render();
-}
-
-function render(){
- let q=document.getElementById("search").value.toLowerCase();
- document.getElementById("movies").innerHTML="";
- movies.forEach((m,i)=>{
- if(!m.title.toLowerCase().includes(q))return;
- document.getElementById("movies").innerHTML+=`
- <div class="movie">
- <img src="${m.cover}" onerror="this.style.display='none'">
- <p>${m.title}</p>
- <button onclick="playMovie(${i})">▶ TAZAMA</button>
- </div>`;
- });
- manage();
-}
-
-function playMovie(i){
- let m=movies[i];
- let v=document.getElementById("video");
- document.getElementById("playingTitle").textContent=m.title;
- document.getElementById("player").style.display="block";
- v.src=m.url;
- v.load();
- v.play().catch(()=>{});
- document.getElementById("player").scrollIntoView();
-}
-
-function closePlayer(){
- let v=document.getElementById("video");
- v.pause();
- v.removeAttribute("src");
- v.load();
- document.getElementById("player").style.display="none";
-}
-
-function showAdmin(){
- let p=prompt("Ingiza password ya admin");
- if(p==="1234"){
- document.getElementById("admin").style.display="block";
- manage();
- }else if(p!==null){alert("Password si sahihi");}
-}
-
-function addMovie(){
- let title=document.getElementById("title").value.trim();
- let cover=document.getElementById("cover").value.trim();
- let url=document.getElementById("url").value.trim();
- if(!title||!url){alert("Jaza jina na link ya video");return;}
- movies.push({title,cover,url});
- save();
- document.getElementById("title").value="";
- document.getElementById("cover").value="";
- document.getElementById("url").value="";
- alert("Movie imeongezwa!");
-}
-
-function manage(){
- let box=document.getElementById("manage");
- if(!box)return;
- box.innerHTML=movies.map((m,i)=>`
- <p>${m.title}
- <button onclick="editMovie(${i})">BADILI</button>
- <button onclick="deleteMovie(${i})">FUTA</button></p>
- `).join("");
-}
-
-function editMovie(i){
- let t=prompt("Jina jipya",movies[i].title);
- if(t===null)return;
- let c=prompt("Cover URL mpya",movies[i].cover);
- if(c===null)return;
- let u=prompt("Video URL mpya",movies[i].url);
- if(u===null)return;
- movies[i]={title:t,cover:c,url:u};
- save();
-}
-
-function deleteMovie(i){
- if(confirm("Una uhakika unataka kufuta movie?")){
- movies.splice(i,1);
- save();
- }
-}
-
-function home(){
- document.getElementById("admin").style.display="none";
- closePlayer();
-}
-
+let movies=[];try{movies=JSON.parse(localStorage.getItem('badyMovies')||'[]');if(!Array.isArray(movies))movies=[];}catch(e){movies=[];}
+let editingIndex=-1, selectedCover='';
+function save(){try{localStorage.setItem('badyMovies',JSON.stringify(movies));render();}catch(e){alert('Hifadhi imejaa. Tumia picha ndogo zaidi kisha jaribu tena.');}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){let q=document.getElementById('search').value.toLowerCase();let box=document.getElementById('movies');box.innerHTML='';movies.forEach((m,i)=>{if(!String(m.title||'').toLowerCase().includes(q))return;let card=document.createElement('div');card.className='movie';let img=document.createElement('img');img.alt='Cover';if(m.cover)img.src=m.cover;img.onerror=()=>{img.style.display='none'};let p=document.createElement('p');p.textContent=m.title||'Bila jina';let b=document.createElement('button');b.textContent='▶ TAZAMA';b.onclick=()=>playMovie(i);card.append(img,p,b);box.append(card);});manage();}
+function playMovie(i){let m=movies[i],v=document.getElementById('video');document.getElementById('playingTitle').textContent=m.title||'Movie';document.getElementById('player').style.display='block';v.src=m.url||'';v.load();v.play().catch(()=>{});document.getElementById('player').scrollIntoView({behavior:'smooth'});}
+function closePlayer(){let v=document.getElementById('video');v.pause();v.removeAttribute('src');v.load();document.getElementById('player').style.display='none';}
+function showAdmin(){let p=prompt('Ingiza password ya admin');if(p==='1234'){document.getElementById('admin').style.display='block';manage();document.getElementById('admin').scrollIntoView({behavior:'smooth'});}else if(p!==null)alert('Password si sahihi');}
+function previewCover(event){let file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Chagua picha tu.');return;}let reader=new FileReader();reader.onload=e=>{let im=new Image();im.onload=()=>{let max=800,scale=Math.min(1,max/Math.max(im.width,im.height));let c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);selectedCover=c.toDataURL('image/jpeg',0.78);let p=document.getElementById('coverPreview');p.src=selectedCover;p.style.display='block';document.getElementById('coverUrl').value='';};im.src=e.target.result;};reader.readAsDataURL(file);}
+function addMovie(){let title=document.getElementById('title').value.trim(),url=document.getElementById('url').value.trim(),cover=selectedCover||document.getElementById('coverUrl').value.trim();if(!title||!url){alert('Jaza jina na link ya video.');return;}let item={title,cover,url};if(editingIndex>=0){movies[editingIndex]=item;}else{movies.push(item);}save();clearForm();alert(editingIndex>=0?'Movie imebadilishwa!':'Movie imeongezwa!');}
+function clearForm(){document.getElementById('title').value='';document.getElementById('url').value='';document.getElementById('coverUrl').value='';document.getElementById('coverFile').value='';document.getElementById('coverPreview').style.display='none';selectedCover='';editingIndex=-1;document.getElementById('saveButton').textContent='ONGEZA MOVIE';document.getElementById('cancelEdit').style.display='none';}
+function editMovie(i){let m=movies[i];editingIndex=i;document.getElementById('title').value=m.title||'';document.getElementById('url').value=m.url||'';document.getElementById('coverUrl').value=(m.cover||'').startsWith('data:')?'':(m.cover||'');selectedCover=(m.cover||'').startsWith('data:')?m.cover:'';let p=document.getElementById('coverPreview');if(m.cover){p.src=m.cover;p.style.display='block';}else p.style.display='none';document.getElementById('saveButton').textContent='HIFADHI MABADILIKO';document.getElementById('cancelEdit').style.display='inline-block';document.getElementById('admin').scrollIntoView({behavior:'smooth'});}
+function cancelEdit(){clearForm();}
+function deleteMovie(i){if(confirm('Una uhakika unataka kufuta movie hii?')){movies.splice(i,1);save();if(editingIndex===i)clearForm();}}
+function manage(){let box=document.getElementById('manage');if(!box)return;box.innerHTML='';movies.forEach((m,i)=>{let d=document.createElement('div');d.className='manage-item';let name=document.createElement('div');name.textContent=m.title||'Bila jina';let e=document.createElement('button');e.textContent='BADILI';e.onclick=()=>editMovie(i);let x=document.createElement('button');x.textContent='FUTA';x.onclick=()=>deleteMovie(i);d.append(name,e,x);box.append(d);});}
+function home(){document.getElementById('admin').style.display='none';closePlayer();}
 render();
 </script>
-</body>
-</html>
+</body></html>
