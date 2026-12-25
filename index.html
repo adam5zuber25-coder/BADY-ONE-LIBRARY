@@ -20,7 +20,7 @@
 <script>
 // Cloudinary public upload configuration (do not put API Secret in browser code)
 const CLOUD_NAME='ub6nnaum';
-const UPLOAD_PRESET='bady_library';
+const UPLOAD_PRESET='bady_library_upload';
 let movies=JSON.parse(localStorage.getItem('badyMovies')||'[]');
 let editingIndex=-1;
 function save(){localStorage.setItem('badyMovies',JSON.stringify(movies));render();}
