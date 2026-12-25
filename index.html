@@ -1,313 +1,162 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="sw">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08090d">
-<meta name="description" content="BADY ONE LIBRARY: Movies, Series, Nyimbo, Qaswida na Cartoon.">
-<link rel="manifest" href="./manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BADY ONE LIBRARY</title>
 <style>
-:root{color-scheme:dark;--bg:#08090d;--panel:#141720;--gold:#e8bd58;--muted:#a9afbd;--line:#2b3140}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f7fa;font:15px Arial}
-header{background:linear-gradient(120deg,#171b26,#08090d 72%);padding:20px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.head{max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-size:21px;font-weight:900;color:var(--gold)}.tag{font-size:10px;letter-spacing:2px;color:#c4c8d2;margin-top:5px}
-.pill{border:1px solid #65552f;color:var(--gold);border-radius:20px;padding:7px 10px;font-size:11px}
-main{max-width:1050px;margin:auto;padding:15px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:13px 0}
-h2{font-size:17px;margin:0 0 12px}input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #3b4252;background:#0d1017;color:white;width:100%;margin:5px 0}
-button{background:var(--gold);color:#17130a;border:0;font-weight:800;cursor:pointer}.secondary{background:#292f3c;color:#fff!important;border:1px solid #454d5e}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}#app{display:none}.notice{font-size:12px;color:#e6cf92}.muted{color:var(--muted);font-size:12px}
-.tabs{display:flex;gap:7px;overflow-x:auto}.tabs button{width:auto;white-space:nowrap;background:#252b37;color:#eee}.tabs button.active{background:var(--gold);color:#17130a}
-#catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.movie{background:#1b202b;border:1px solid #2d3442;border-radius:12px;overflow:hidden;min-width:0}
-.poster{height:205px;background:linear-gradient(145deg,#293348,#10131b 65%,#70552a);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.poster img{width:100%;height:100%;object-fit:cover}.poster-fallback{padding:15px;text-align:center;font-weight:900;color:#f5d88d}
-.poster-tag{position:absolute;left:8px;top:8px;background:#08090dcc;color:var(--gold);padding:5px;border-radius:6px;font-size:10px}
-.movie-info{padding:10px}.movie-title{font-weight:800;font-size:14px;min-height:36px;overflow-wrap:anywhere}
-.movie-desc{font-size:11px;color:var(--muted);margin:5px 0 9px}.watch{display:block;text-align:center;text-decoration:none;background:var(--gold);color:#17130a;font-weight:900;border-radius:8px;padding:9px;font-size:12px}
-.empty{grid-column:1/-1;text-align:center;padding:25px;color:var(--muted)}
-#auth{max-width:500px;margin:25px auto}#playerBox{display:none}#videoPlayer,#playerFrame{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:10px}
-#videoPlayer{max-height:70vh}#playerFrame{display:none}footer{text-align:center;color:#8d93a1;padding:25px;font-size:11px}.phone{color:var(--gold);font-weight:800}
-
-body{background:radial-gradient(ellipse at 50% -20%,#3b2b0c 0%,#090a0d 42%,#050608 100%)}
-header{background:linear-gradient(110deg,#08090d 0%,#171306 48%,#08090d 100%);border-bottom:1px solid #57451b}
-.brand{font-size:23px;letter-spacing:.5px;text-shadow:0 2px 15px #b98b25}
-main{max-width:1150px}
-.hero{min-height:190px;border-radius:18px;padding:22px;margin:14px 0 18px;background:linear-gradient(90deg,rgba(0,0,0,.94),rgba(0,0,0,.42)),url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1400&q=80') center/cover;border:1px solid #6e541c;display:flex;flex-direction:column;justify-content:flex-end}
-.hero h1{font-size:26px;line-height:1.12;margin:0 0 8px;color:#ffcf4d}.hero p{max-width:520px;color:#eee;margin:0 0 12px;font-size:13px}
-.hero .hero-chip{display:inline-block;background:#f5c52f;color:#161006;border-radius:22px;padding:8px 14px;font-weight:900;width:max-content;font-size:12px}
-.panel{background:linear-gradient(145deg,#171717,#0e1015);border-color:#3b321e;box-shadow:0 8px 26px #0008}
-#catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.movie{background:#111319;border:1px solid #3c321b;border-radius:13px;box-shadow:0 6px 18px #0008}
-.poster{height:220px;background:linear-gradient(145deg,#51401b,#171923 58%,#090a0e)}
-.poster img{transition:transform .25s}.movie:hover .poster img{transform:scale(1.035)}
-.movie-info{padding:11px}.movie-title{font-size:14px}.watch{background:linear-gradient(90deg,#ffd84b,#e7a91d);color:#171006}
-.tabs button{border:1px solid #51401d}.tabs button.active{background:#f5c52f}
-input,select,button,textarea{border-radius:9px}button{background:linear-gradient(90deg,#ffd84b,#e7a91d)}
-.admin-actions{display:flex;gap:6px;margin-top:8px}.admin-actions button{font-size:11px;padding:8px;margin:0}.admin-actions .danger{background:#7e2525;color:white}
-.rating-line{display:flex;align-items:center;gap:8px;margin:7px 0;color:#f5c52f;font-size:12px}.rating-line select{width:auto;max-width:120px;padding:7px;margin:0}.rating-summary{color:#f5c52f;font-size:12px;margin:5px 0}.feedback{margin-top:10px;padding-top:9px;border-top:1px solid #393126}.feedback textarea{width:100%;min-height:58px;resize:vertical;background:#080a0f;color:white;border:1px solid #45403a;padding:9px}.feedback button{font-size:11px;padding:8px;margin-top:4px}.feedback-list{font-size:11px;color:#c8c8c8;margin-top:7px}.feedback-entry{padding:6px 0;border-bottom:1px solid #292929}.feedback-entry b{color:#f5c52f}
-@media(min-width:650px){#catalog{grid-template-columns:repeat(4,minmax(0,1fr))}.poster{height:270px}.hero{min-height:245px;padding:30px}.hero h1{font-size:34px}}
-
+*{box-sizing:border-box}
+body{margin:0;background:#090e1b;color:white;font-family:Arial}
+header{background:#101a30;padding:20px;text-align:center}
+header h2{color:#e5bd55;margin:0}
+nav{display:flex;justify-content:space-around;padding:14px;background:#15213a}
+button{background:#d9ad42;color:#101522;border:0;padding:11px;border-radius:7px;font-weight:bold}
+input{width:100%;padding:13px;margin:7px 0;background:#18243b;color:white;border:1px solid #34415a;border-radius:7px}
+.container{padding:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.movie{background:#17243b;border-radius:10px;overflow:hidden}
+.movie img{width:100%;height:190px;object-fit:cover}
+.movie p{padding:0 10px}
+.movie button{margin:0 10px 12px}
+#player{display:none;background:#111;padding:12px;margin-top:15px;border-radius:10px}
+video{width:100%;max-height:400px;background:black}
+#admin{display:none;background:#17243b;padding:15px;margin-top:20px;border-radius:10px}
+small{color:#e5bd55}
 </style>
 </head>
 <body>
-<header><div class="head"><div><div class="brand">🎬 BADY ONE LIBRARY</div><div class="tag">MOVIES • SERIES • MUSIC • QASWIDA • CARTOON</div></div><div class="pill">ZANZIBAR • TSH 500</div></div></header>
-<main>
-<section class="hero"><h1>FILAMU, SERIES NA BURUDANI ZOTE</h1><p>Karibu BADY ONE LIBRARY — chagua unachopenda, tazama na toa maoni yako.</p><span class="hero-chip">MOVIES • SERIES • QASWIDA • CARTOON</span></section>
-<section id="auth" class="panel">
-<h2>Karibu BADY ONE LIBRARY</h2><p class="muted">Ingia au fungua akaunti ili kuona maktaba.</p>
-<input id="email" type="email" placeholder="Barua pepe"><input id="password" type="password" placeholder="Password (angalau herufi 6)">
-<div class="row"><button id="loginBtn">INGIA</button><button id="signupBtn" class="secondary">JISAJILI</button></div><p id="authMsg" class="notice">Tumia akaunti yako kuendelea.</p>
-</section>
-<section id="app">
-<div class="panel"><div class="row"><div><strong id="userLabel"></strong><div class="muted">Akaunti yako</div></div><button id="logoutBtn" class="secondary">Toka</button></div></div>
-<div class="panel">
-<h2>Gundua maktaba <span id="catalogCount" class="muted"></span></h2>
-<input id="searchInput" placeholder="🔎 Tafuta movie, series au cartoon...">
-<div class="tabs"><button class="active" data-cat="Zote">Zote</button><button data-cat="Movies">Movies</button><button data-cat="Series">Series</button><button data-cat="Nyimbo">Nyimbo</button><button data-cat="Qaswida">Qaswida</button><button data-cat="Cartoon">Cartoon</button></div>
-<div id="catalog"><div class="empty">Inapakia maktaba...</div></div>
+
+<header>
+<h2>🎬 BADY ONE LIBRARY</h2>
+<p>MOVIES • SERIES • MUSIC • QASWIDA</p>
+<small>AMANI ITAWALE HESHIMA KITU CHA BURE</small>
+</header>
+
+<nav>
+<button onclick="home()">HOME</button>
+<button onclick="showAdmin()">ADMIN</button>
+</nav>
+
+<div class="container">
+<input id="search" placeholder="Tafuta movie..." oninput="render()">
+
+<div id="movies" class="grid"></div>
+
+<div id="player">
+<h3 id="playingTitle">Movie</h3>
+<video id="video" controls playsinline></video>
+<button onclick="closePlayer()">Funga video</button>
 </div>
-<section id="playerBox" class="panel"><div class="row"><h2 id="playerTitle">Tazama sasa</h2><button id="closePlayer" class="secondary">Funga</button></div>
-<video id="videoPlayer" controls playsinline></video><iframe id="playerFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<p class="muted">Tumia controls za player: Play, Pause, mbele/nyuma na Fullscreen.</p></section>
-<section id="adminPanel" class="panel" style="display:none">
-<h2 id="adminHeading">Admin — Ongeza kwenye maktaba</h2><input id="editingId" type="hidden"><input id="itemTitle" placeholder="Jina la movie / wimbo">
-<select id="itemCategory"><option>Movies</option><option>Series</option><option>Nyimbo</option><option>Qaswida</option><option>Cartoon</option></select>
-<input id="itemDescription" placeholder="Maelezo mafupi (hiari)">
-<label for="itemPoster" class="muted" style="display:block;margin:10px 0 4px">Picha ya cover kutoka Gallery ya simu</label>
-<input id="itemPoster" type="file" accept="image/*">
-<div id="posterPreviewBox" style="display:none;margin:8px 0"><img id="posterPreview" alt="Preview ya cover" style="width:110px;height:150px;object-fit:cover;border-radius:9px;border:1px solid #65552f"><p id="posterStatus" class="muted">Cover imechaguliwa.</p></div>
-<input id="itemLink" type="url" placeholder="Google Drive share link au MP4 link">
-<div class="row"><button id="addItemBtn">HIFADHI KWENYE MAKTABA</button><button id="cancelEditBtn" class="secondary" style="display:none">GHAIRI</button></div>
-<p class="notice">Chagua cover kutoka Gallery. Ukiwa unabadilisha filamu, chagua picha mpya ili kubadilisha cover; usipochagua mpya, cover ya sasa itabaki.</p><p class="muted">Admin anaweza kubadilisha taarifa/cover au kufuta filamu. Maoni ya wateja yanahitaji ruhusa ya Firebase kwa sehemu ya feedback.</p><p id="saveMsg" class="muted"></p>
-</section>
-<section id="adminFeedbackPanel" class="panel" style="display:none">
-<h2>ADMIN — MAONI YA WATEJA</h2>
-<p class="muted">Maoni yote yaliyotumwa na wateja. Unaweza kufuta maoni yasiyofaa.</p>
-<div id="adminFeedbackList"><p class="muted">Inapakia maoni...</p></div>
-</section>
-<div class="panel"><h2>Malipo na mawasiliano</h2><p class="muted">Movies, Series, Nyimbo, Qaswida na Cartoon. Bei: <b style="color:var(--gold)">TSh 500 tu</b>.</p>
-<p>Simu: <span class="phone">0671393405</span><br>Simu: <span class="phone">0656261522</span></p>
-<p class="muted">BADY ONE LIBRARY — AMANI ITAWALE HESHIMA KITU CHA BURE.</p></div>
-</section>
-</main>
-<footer>© BADY ONE LIBRARY • Fuoni Uwandani, Zanzibar</footer>
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getDatabase,ref,push,onValue,update,remove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-/* Firebase settings zilizokuwepo kwenye tovuti yako */
-const firebaseConfig={
- apiKey:"AIzaSyBO0CjR8CpDZTZpGhFc9T5lz9rtcrFCp8w",
- authDomain:"bady-one-library.firebaseapp.com",
- databaseURL:"https://bady-one-library-default-rtdb.firebaseio.com",
- projectId:"bady-one-library",
- storageBucket:"bady-one-library.firebasestorage.app",
- messagingSenderId:"777278942698",
- appId:"1:777278942698:android:9f0e01733cbfe22d2f9693"
-};
-const ADMIN_UID="9NGTR5LwFXNcHH8mxsklz6UA66r1";
-const isAdminUser=()=>!!(auth.currentUser&&auth.currentUser.uid===ADMIN_UID);
-const appFirebase=initializeApp(firebaseConfig),auth=getAuth(appFirebase),db=getDatabase(appFirebase);
-const $=id=>document.getElementById(id);
-let allItems=[],activeCategory="Zote",posterCache={},selectedPosterData="",feedbackByItem={};
+<div id="admin">
+<h3>⚙️ ADMIN - ADAM BADY</h3>
+<input id="title" placeholder="Jina la movie">
+<input id="cover" placeholder="Link ya picha ya cover">
+<input id="url" placeholder="Link ya video (MP4)">
+<button onclick="addMovie()">ONGEZA MOVIE</button>
+<p><small>Simamia movie zako hapa.</small></p>
+<div id="manage"></div>
+</div>
+</div>
 
-// Hupunguza cover kabla ya kuihifadhi kwenye Realtime Database.
-async function compressCover(file){
- if(!file || !file.type.startsWith("image/")) throw new Error("Chagua picha ya JPG, PNG au WEBP.");
- const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error("Imeshindikana kusoma picha."));r.readAsDataURL(file)});
- const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error("Picha haijafunguka."));im.src=dataUrl});
- const maxW=600,maxH=850,scale=Math.min(1,maxW/img.width,maxH/img.height);
- const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
- canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
- return canvas.toDataURL("image/jpeg",0.72);
-}
-$("itemPoster").addEventListener("change",async e=>{
- const file=e.target.files&&e.target.files[0];selectedPosterData="";
- if(!file){$("posterPreviewBox").style.display="none";return}
- $("posterStatus").textContent="Inapunguza picha...";$("posterPreviewBox").style.display="block";
- try{selectedPosterData=await compressCover(file);$("posterPreview").src=selectedPosterData;$("posterStatus").textContent="Cover tayari. Itahifadhiwa pamoja na movie."}
- catch(err){$("posterStatus").textContent=err.message;selectedPosterData=""}
-});
-
-$("loginBtn").onclick=async()=>{$("authMsg").textContent="Inaingia...";try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("authMsg").textContent="Imeshindikana kuingia: "+e.message}};
-$("signupBtn").onclick=async()=>{$("authMsg").textContent="Inatengeneza akaunti...";try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("authMsg").textContent=e.message}};
-$("logoutBtn").onclick=()=>signOut(auth);
-
-document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("active",x===b));renderItems()});
-$("searchInput").oninput=renderItems;
-
-function firstValue(obj,keys,fallback=""){
- for(const k of keys){if(obj && obj[k]!==undefined && obj[k]!==null && obj[k]!=="")return obj[k]}
- return fallback;
-}
-function normalizeCategory(value){
- const v=String(value||"Movies").toLowerCase();
- if(v.includes("series")||v.includes("season"))return "Series";
- if(v.includes("qaswida")||v.includes("qasiida"))return "Qaswida";
- if(v.includes("cartoon")||v.includes("animation")||v.includes("katuni"))return "Cartoon";
- if(v.includes("nyimbo")||v.includes("music")||v.includes("song")||v.includes("audio"))return "Nyimbo";
- return "Movies";
-}
-function looksLikeItem(v){
- if(!v||typeof v!=="object"||Array.isArray(v))return false;
- return ["title","name","movieName","movie","film","songName","videoName","jina","itemTitle"].some(k=>v[k]!==undefined);
-}
-function normalizeItem(raw,key){
- if(typeof raw==="string")return {id:key,title:raw,category:"Movies",description:"",link:""};
- const title=firstValue(raw,["title","name","movieName","movie","film","songName","videoName","jina","itemTitle"],"Bila jina");
- const link=firstValue(raw,["link","url","videoUrl","movieUrl","downloadUrl","driveLink","fileUrl","video","youtubeUrl"],"");
- const category=normalizeCategory(firstValue(raw,["category","type","genre","kundi"," aina","mediaType"],"Movies"));
- return {id:key,title:String(title),link:String(link),category,description:String(firstValue(raw,["description","desc","maelezo","details"],"")),posterUrl:String(firstValue(raw,["posterUrl","poster","imageUrl","thumbnail"],"")),createdAt:raw.createdAt||raw.timestamp||0};
-}
-function collectItems(node,path=""){
- const found=[];
- if(!node||typeof node!=="object")return found;
- if(looksLikeItem(node)){found.push(normalizeItem(node,path));return found}
- for(const [key,value] of Object.entries(node)){
-  const next=path?path+"/"+key:key;
-  if(looksLikeItem(value)){found.push(normalizeItem(value,next))}
-  else if(value&&typeof value==="object"){found.push(...collectItems(value,next))}
-  else if(typeof value==="string" && /^(movie|film|title|name|jina)/i.test(key)){found.push({id:next,title:value,category:"Movies",description:"",link:""})}
- }
- return found;
-}
-function drivePreview(link){
- try{let u=new URL(link),m=u.hostname.includes("drive.google.com")&&u.pathname.match(/\/file\/d\/([^/]+)/);if(m)return"https://drive.google.com/file/d/"+m[1]+"/preview"}catch(e){}
- return null;
-}
-function openMedia(x){
- let link=(x.link||"").trim();if(!link){alert("Kiungo cha video bado hakijawekwa.");return}
- $("playerTitle").textContent=x.title||"Tazama sasa";$("playerBox").style.display="block";
- let v=$("videoPlayer"),f=$("playerFrame");v.pause();v.removeAttribute("src");v.load();f.src="";v.style.display="none";f.style.display="none";
- let d=drivePreview(link);
- if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(link)){v.src=link;v.style.display="block";v.play().catch(()=>{})}
- else if(d){f.src=d;f.style.display="block"}
- else{window.open(link,"_blank","noopener")}
- $("playerBox").scrollIntoView({behavior:"smooth"});
-}
-function poster(title,el){
- if(posterCache[title]){showPoster(posterCache[title],title,el);return}
- el.innerHTML='<div class="poster-fallback"></div>';el.firstChild.textContent=title;
- let u="https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(title+" film movie")+"&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*";
- fetch(u).then(r=>r.json()).then(d=>{let pg=d?.query?.pages&&Object.values(d.query.pages)[0],src=pg?.thumbnail?.source;if(src){posterCache[title]=src;showPoster(src,title,el)}}).catch(()=>{});
-}
-function showPoster(src,title,el){
- el.innerHTML="";let im=document.createElement("img");im.src=src;im.alt=title;im.loading="lazy";
- im.onerror=()=>{el.innerHTML='<div class="poster-fallback"></div>';el.firstChild.textContent=title};el.append(im);
-}
-function safeFeedbackKey(id){return String(id||"").replaceAll("/","_")}
-function loadFeedback(itemId,box){
- const key=safeFeedbackKey(itemId);
- onValue(ref(db,"feedback/"+key),snap=>{
-  const vals=snap.val()||{};const entries=Object.values(vals).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).slice(-4);
-  box.innerHTML=entries.length?entries.map(v=>'<div class="feedback-entry"><b></b><div></div></div>').join(""):'<div class="muted">Bado hakuna maoni. Kuwa wa kwanza kutoa maoni.</div>';
-  [...box.querySelectorAll('.feedback-entry')].forEach((el,i)=>{el.querySelector('b').textContent=entries[i].user||"Mteja";el.querySelector('div').textContent=entries[i].message||""});
- },{onlyOnce:true});
-}
-function resetAdminForm(){
- $("editingId").value="";$("itemTitle").value="";$("itemDescription").value="";$("itemLink").value="";$("itemPoster").value="";selectedPosterData="";$("posterPreviewBox").style.display="none";$("posterPreview").removeAttribute("src");$("adminHeading").textContent="Admin — Ongeza kwenye maktaba";$("addItemBtn").textContent="HIFADHI KWENYE MAKTABA";$("cancelEditBtn").style.display="none";
-}
-function startEdit(item){
- $("editingId").value=item.id;$("itemTitle").value=item.title||"";$("itemCategory").value=item.category||"Movies";$("itemDescription").value=item.description||"";$("itemLink").value=item.link||"";selectedPosterData=item.posterUrl||"";
- if(item.posterUrl){$("posterPreview").src=item.posterUrl;$("posterPreviewBox").style.display="block";$("posterStatus").textContent="Cover ya sasa. Chagua picha nyingine kama unataka kuibadilisha."}else{$("posterPreviewBox").style.display="none"}
- $("adminHeading").textContent="Admin — Badilisha filamu";$("addItemBtn").textContent="HIFADHI MABADILIKO";$("cancelEditBtn").style.display="block";$("adminPanel").scrollIntoView({behavior:"smooth"});
-}
-$("cancelEditBtn").onclick=resetAdminForm;
-
-function renderItems(){
- const term=$("searchInput").value.trim().toLowerCase();
- const list=allItems.filter(x=>(activeCategory==="Zote"||x.category===activeCategory)&&(!term||((x.title||"")+" "+(x.description||"")+" "+(x.category||"")).toLowerCase().includes(term)));
- $("catalog").innerHTML="";$("catalogCount").textContent="("+list.length+" filamu)";
- if(!list.length){$("catalog").innerHTML='<div class="empty">Hakuna kilichopatikana. Jaribu jina jingine au kundi jingine.</div>';return}
- list.forEach(x=>{
-  let c=document.createElement("article");c.className="movie";
-  let p=document.createElement("div");p.className="poster";
-  let t=document.createElement("span");t.className="poster-tag";t.textContent=x.category||"MOVIE";p.append(t);
-  let i=document.createElement("div");i.className="movie-info";
-  let n=document.createElement("div");n.className="movie-title";n.textContent=x.title||"Bila jina";
-  let d=document.createElement("div");d.className="movie-desc";d.textContent=x.description||x.category||"BADY ONE LIBRARY";
-  let a=document.createElement("a");a.className="watch";a.href="#";a.textContent=x.link?"▶ TAZAMA SASA":"MAELEZO";a.onclick=e=>{e.preventDefault();openMedia(x)};
-  i.append(n,d,a);
-  if(isAdminUser()){
-   let actions=document.createElement("div");actions.className="admin-actions";
-   let edit=document.createElement("button");edit.textContent="BADILISHA / COVER";edit.onclick=()=>startEdit(x);
-   let del=document.createElement("button");del.textContent="FUTA";del.className="danger";del.onclick=async()=>{if(!confirm("Una uhakika unataka kufuta: "+x.title+"?"))return;try{await remove(ref(db,x.id));alert("Filamu imefutwa.")}catch(err){alert("Imeshindikana kufuta: "+err.message)}};
-   actions.append(edit,del);i.append(actions);
-  }
-  let ratingSummary=document.createElement("div");ratingSummary.className="rating-summary";ratingSummary.textContent="⭐ Inapakia ukadiriaji...";
-  let fb=document.createElement("div");fb.className="feedback";
-  let ratingLine=document.createElement("div");ratingLine.className="rating-line";
-  let ratingLabel=document.createElement("label");ratingLabel.textContent="Kadiria filamu:";
-  let rating=document.createElement("select");rating.innerHTML='<option value="5">★★★★★ 5</option><option value="4">★★★★☆ 4</option><option value="3">★★★☆☆ 3</option><option value="2">★★☆☆☆ 2</option><option value="1">★☆☆☆☆ 1</option>';
-  ratingLine.append(ratingLabel,rating);
-  let ta=document.createElement("textarea");ta.placeholder="Andika maoni yako kuhusu filamu hii...";
-  let send=document.createElement("button");send.textContent="TUMA MAONI";
-  let listReviews=document.createElement("div");listReviews.className="feedback-list";
-  send.onclick=async()=>{let message=ta.value.trim();if(!message){alert("Andika maoni kwanza.");return}if(!auth.currentUser){alert("Ingia kwenye akaunti kwanza ili kutoa maoni.");return}try{await push(ref(db,"feedback/"+safeFeedbackKey(x.id)),{user:auth.currentUser.email||"Mteja",message,rating:Number(rating.value),createdAt:Date.now()});ta.value="";alert("Asante! Maoni na ukadiriaji wako umetumwa.");loadFeedback(x.id,listReviews)}catch(err){alert("Maoni hayajatuma. Firebase rules zinahitaji kuruhusu feedback kwa watumiaji walioingia.")}};
-  fb.append(ratingLine,ta,send,listReviews);i.append(n,d,ratingSummary,a,fb);c.append(p,i);$("catalog").append(c);
-  onValue(ref(db,"feedback/"+safeFeedbackKey(x.id)),snap=>{const vals=Object.values(snap.val()||{});const rated=vals.filter(v=>Number(v.rating)>=1&&Number(v.rating)<=5);if(!rated.length){ratingSummary.textContent="⭐ Bado hakuna ukadiriaji";return;}const avg=rated.reduce((sum,v)=>sum+Number(v.rating),0)/rated.length;ratingSummary.textContent="⭐ "+avg.toFixed(1)+"/5 ("+rated.length+" ukadiriaji)";},{onlyOnce:true});
-  loadFeedback(x.id,listReviews);
-  if(x.posterUrl)showPoster(x.posterUrl,x.title||"",p);else if(["Movies","Series","Cartoon"].includes(x.category))poster(x.title||"",p);else{p.innerHTML='<div class="poster-fallback"></div>';p.firstChild.textContent=x.title||"BADY ONE"}
- });
-}
-$("closePlayer").onclick=()=>{$("videoPlayer").pause();$("videoPlayer").removeAttribute("src");$("videoPlayer").load();$("playerFrame").src="";$("playerBox").style.display="none"};
-$("addItemBtn").onclick=async()=>{
- let title=$("itemTitle").value.trim();if(!title){alert("Andika jina la movie kwanza.");return}
- $("saveMsg").textContent="Inahifadhi...";
- const data={title,category:$("itemCategory").value,description:$("itemDescription").value.trim(),link:$("itemLink").value.trim(),updatedAt:Date.now(),posterUrl:selectedPosterData};
- try{
-  const editingId=$("editingId").value;
-  if(editingId){await update(ref(db,editingId),data);$("saveMsg").textContent="Mabadiliko yamehifadhiwa.";alert("Filamu imebadilishwa.")}
-  else{data.createdAt=Date.now();await push(ref(db,"libraryItems"),data);$("saveMsg").textContent="Imehifadhiwa. Orodha inasasishwa.";alert("Filamu imehifadhiwa.")}
-  resetAdminForm();
- }catch(e){$("saveMsg").textContent="Imeshindikana: "+e.message;alert("Imeshindikana: "+e.message)}
-};
-
-onValue(ref(db,"libraryItems"),snapshot=>{
- allItems=collectItems(snapshot.val());
- allItems.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
- renderItems();
-},error=>{
- $("catalog").textContent="Tatizo la kusoma maktaba: "+error.message;
-});
-function loadAdminFeedback(){
- const box=$("adminFeedbackList");
- onValue(ref(db,"feedback"),snapshot=>{
-  const all=snapshot.val()||{}; const rows=[];
-  for(const [itemKey,group] of Object.entries(all)){
-   if(!group||typeof group!=="object") continue;
-   for(const [feedbackId,value] of Object.entries(group)){
-    if(value&&typeof value==="object") rows.push({itemKey,feedbackId,...value});
-   }
-  }
-  rows.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
-  box.innerHTML="";
-  if(!rows.length){box.innerHTML='<p class="muted">Bado hakuna maoni ya wateja.</p>';return;}
-  rows.forEach(entry=>{
-   const card=document.createElement("div");card.className="feedback-entry";
-   const who=document.createElement("b");who.textContent=entry.user||"Mteja";
-   const msg=document.createElement("p");msg.textContent=entry.message||"";
-   const stars=document.createElement("p");stars.className="rating-summary";stars.textContent=entry.rating?"Ukadiriaji: "+"★".repeat(Math.max(0,Math.min(5,Number(entry.rating))))+"☆".repeat(5-Math.max(0,Math.min(5,Number(entry.rating))))+" ("+entry.rating+"/5)":"Hakuna ukadiriaji";
-   const date=document.createElement("small");date.className="muted";date.textContent=entry.createdAt?new Date(Number(entry.createdAt)).toLocaleString("sw-TZ"):"Tarehe haipo";
-   const del=document.createElement("button");del.textContent="FUTA MAONI";del.className="danger";del.style.marginTop="6px";
-   del.onclick=async()=>{if(!confirm("Una uhakika unataka kufuta maoni haya?"))return;try{await remove(ref(db,"feedback/"+entry.itemKey+"/"+entry.feedbackId));alert("Maoni yamefutwa.");}catch(err){alert("Imeshindikana kufuta maoni: "+err.message);}};
-   card.append(who,stars,msg,date,del);box.append(card);
-  });
- },error=>{box.textContent="Imeshindikana kusoma maoni: "+error.message;});
-}
-
-onAuthStateChanged(auth,u=>{
- $("auth").style.display=u?"none":"block";$("app").style.display=u?"block":"none";
- const isAdmin=!!(u&&u.uid===ADMIN_UID);
- if(u){$("userLabel").textContent=u.email||"Mteja";$("adminPanel").style.display=isAdmin?"block":"none";$("adminFeedbackPanel").style.display=isAdmin?"block":"none";if(isAdmin)loadAdminFeedback();}
- else{$("adminPanel").style.display="none";$("adminFeedbackPanel").style.display="none";}
-});
-</script>
 <script>
-if("serviceWorker"in navigator){addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.log("SW:",e)))}
+let movies=JSON.parse(localStorage.getItem("badyMovies")||"[]");
+
+function save(){
+ localStorage.setItem("badyMovies",JSON.stringify(movies));
+ render();
+}
+
+function render(){
+ let q=document.getElementById("search").value.toLowerCase();
+ document.getElementById("movies").innerHTML="";
+ movies.forEach((m,i)=>{
+ if(!m.title.toLowerCase().includes(q))return;
+ document.getElementById("movies").innerHTML+=`
+ <div class="movie">
+ <img src="${m.cover}" onerror="this.style.display='none'">
+ <p>${m.title}</p>
+ <button onclick="playMovie(${i})">▶ TAZAMA</button>
+ </div>`;
+ });
+ manage();
+}
+
+function playMovie(i){
+ let m=movies[i];
+ let v=document.getElementById("video");
+ document.getElementById("playingTitle").textContent=m.title;
+ document.getElementById("player").style.display="block";
+ v.src=m.url;
+ v.load();
+ v.play().catch(()=>{});
+ document.getElementById("player").scrollIntoView();
+}
+
+function closePlayer(){
+ let v=document.getElementById("video");
+ v.pause();
+ v.removeAttribute("src");
+ v.load();
+ document.getElementById("player").style.display="none";
+}
+
+function showAdmin(){
+ let p=prompt("Ingiza password ya admin");
+ if(p==="1234"){
+ document.getElementById("admin").style.display="block";
+ manage();
+ }else if(p!==null){alert("Password si sahihi");}
+}
+
+function addMovie(){
+ let title=document.getElementById("title").value.trim();
+ let cover=document.getElementById("cover").value.trim();
+ let url=document.getElementById("url").value.trim();
+ if(!title||!url){alert("Jaza jina na link ya video");return;}
+ movies.push({title,cover,url});
+ save();
+ document.getElementById("title").value="";
+ document.getElementById("cover").value="";
+ document.getElementById("url").value="";
+ alert("Movie imeongezwa!");
+}
+
+function manage(){
+ let box=document.getElementById("manage");
+ if(!box)return;
+ box.innerHTML=movies.map((m,i)=>`
+ <p>${m.title}
+ <button onclick="editMovie(${i})">BADILI</button>
+ <button onclick="deleteMovie(${i})">FUTA</button></p>
+ `).join("");
+}
+
+function editMovie(i){
+ let t=prompt("Jina jipya",movies[i].title);
+ if(t===null)return;
+ let c=prompt("Cover URL mpya",movies[i].cover);
+ if(c===null)return;
+ let u=prompt("Video URL mpya",movies[i].url);
+ if(u===null)return;
+ movies[i]={title:t,cover:c,url:u};
+ save();
+}
+
+function deleteMovie(i){
+ if(confirm("Una uhakika unataka kufuta movie?")){
+ movies.splice(i,1);
+ save();
+ }
+}
+
+function home(){
+ document.getElementById("admin").style.display="none";
+ closePlayer();
+}
+
+render();
 </script>
 </body>
 </html>
